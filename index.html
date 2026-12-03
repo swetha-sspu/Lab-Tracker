@@ -3,24 +3,32 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SSPU Semiconductor Batch — Lab & Skill Portal</title>
+<title>SSPU Semiconductor Batch — Academic, Lab & Skill Portal</title>
 <style>
-  body { font-family: system-ui, -apple-system, sans-serif; max-width: 1020px; margin: 2rem auto; padding: 0 1rem; color: #1e293b; background: #f8fafc; }
+  body { font-family: system-ui, -apple-system, sans-serif; max-width: 1100px; margin: 2rem auto; padding: 0 1rem; color: #1e293b; background: #f8fafc; }
   header { border-bottom: 2px solid #0f172a; padding-bottom: 1rem; margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
   .badge { display: inline-block; background: #0f172a; color: #fff; padding: 0.25rem 0.6rem; border-radius: 4px; font-size: 0.8rem; }
+  .badge-gold { background: #b45309; color: #fff; }
+  .cat-tag { display: inline-block; padding: 0.2rem 0.5rem; border-radius: 4px; font-size: 0.78rem; font-weight: 600; background: #e2e8f0; color: #0f172a; }
   .card { background: #fff; padding: 1.5rem; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); max-width: 420px; margin: 3rem auto; }
-  .admin-panel { background: #fff; padding: 1.25rem; border-radius: 8px; border: 1px solid #cbd5e1; margin-bottom: 1.5rem; }
+  .panel { background: #fff; padding: 1.25rem; border-radius: 8px; border: 1px solid #cbd5e1; margin-bottom: 1.5rem; }
+  .founder-panel { border: 2px solid #b45309; background: #fffbeb; }
+  .contrib-panel { border: 1px solid #93c5fd; background: #eff6ff; }
+  .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.75rem; margin-top: 0.75rem; }
+  .stat-box { background: #fff; padding: 0.85rem; border-radius: 6px; border: 1px solid #fde68a; }
+  .stat-num { font-size: 1.4rem; font-weight: 700; color: #0f172a; }
   .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.75rem; margin-bottom: 0.75rem; }
-  input, select { width: 100%; box-sizing: border-box; padding: 0.6rem 0.8rem; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.92rem; }
+  input, select { width: 100%; box-sizing: border-box; padding: 0.6rem 0.8rem; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.92rem; background: #fff; }
   button { padding: 0.6rem 1rem; background: #0f172a; color: #fff; border: none; border-radius: 6px; font-weight: 600; cursor: pointer; }
   button.secondary { background: #e2e8f0; color: #0f172a; }
+  button.accent { background: #0369a1; color: #fff; }
   .controls { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 1rem; }
   .controls select { width: auto; }
   .controls input { flex: 1; min-width: 220px; }
   table { width: 100%; border-collapse: collapse; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
-  th, td { padding: 0.75rem; text-align: left; border-bottom: 1px solid #e2e8f0; font-size: 0.9rem; }
+  th, td { padding: 0.75rem; text-align: left; border-bottom: 1px solid #e2e8f0; font-size: 0.88rem; }
   th { background: #f1f5f9; font-weight: 600; }
-  .btn-link { display: inline-block; padding: 0.3rem 0.6rem; background: #e0f2fe; color: #0369a1; text-decoration: none; border-radius: 4px; font-weight: 500; font-size: 0.85rem; }
+  .btn-link { display: inline-block; padding: 0.3rem 0.6rem; background: #e0f2fe; color: #0369a1; text-decoration: none; border-radius: 4px; font-weight: 500; font-size: 0.82rem; }
   .hidden { display: none; }
   footer { margin-top: 2rem; font-size: 0.85rem; color: #64748b; }
 </style>
@@ -30,8 +38,8 @@
 <div id="loginView" class="card">
   <span class="badge">SSPU Semiconductor Engineering</span>
   <h2 style="margin:0.6rem 0;">Batch Portal Login</h2>
-  <p style="font-size:0.88rem;color:#64748b;">Sign in with your Student ID or Coordinator ID</p>
-  <div style="margin-bottom:0.75rem;"><input type="text" id="loginId" placeholder="Login ID (e.g., sspu-batch)"></div>
+  <p style="font-size:0.88rem;color:#64748b;">Sign in with your Student, Coordinator, or Architect ID</p>
+  <div style="margin-bottom:0.75rem;"><input type="text" id="loginId" placeholder="Login ID"></div>
   <div style="margin-bottom:1rem;"><input type="password" id="loginPass" placeholder="Password"></div>
   <button style="width:100%;" onclick="handleLogin()">Access Portal</button>
   <p id="loginErr" style="color:#dc2626;font-size:0.85rem;margin-top:0.5rem;"></p>
@@ -41,23 +49,57 @@
   <header>
     <div>
       <span class="badge">SSPU B.Tech Semiconductor Engineering — Golden Batch</span>
-      <h1 style="margin:0.4rem 0 0.2rem;">Lab, Practical & Skill Sequence Portal</h1>
+      <h1 style="margin:0.4rem 0 0.2rem;">Academic, Lab & Skill Sequence Portal</h1>
       <span id="roleTag" style="font-size:0.85rem;color:#475569;"></span>
     </div>
-    <button class="secondary" onclick="logout()">Logout</button>
+    <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+      <button class="accent" onclick="toggleContrib()">+ Contribute Note / Resource</button>
+      <button class="secondary" onclick="logout()">Logout</button>
+    </div>
   </header>
 
-  <div id="adminBox" class="admin-panel hidden">
-    <h3 style="margin-top:0;">Coordinator Upload Panel (Type Any Sem / Subject)</h3>
+  <div id="founderBox" class="panel founder-panel hidden">
+    <span class="badge badge-gold">Exclusive Founder & Architect Console</span>
+    <h3 style="margin:0.5rem 0 0.2rem;">Portal Governance & Engagement Overview</h3>
+    <p style="font-size:0.85rem;color:#78350f;margin-top:0;">Visible only to Swetha S. Tracks logged items, active semesters, and coordinator activity.</p>
+    <div class="stats-grid">
+      <div class="stat-box"><div style="font-size:0.8rem;color:#64748b;">Total Verified Entries</div><div class="stat-num" id="statTotal">0</div></div>
+      <div class="stat-box"><div style="font-size:0.8rem;color:#64748b;">Active Semesters</div><div class="stat-num" id="statSems">0</div></div>
+      <div class="stat-box"><div style="font-size:0.8rem;color:#64748b;">Subjects Covered</div><div class="stat-num" id="statSubs">0</div></div>
+      <div class="stat-box"><div style="font-size:0.8rem;color:#64748b;">Most Active Coordinator</div><div class="stat-num" style="font-size:1.05rem;padding-top:0.3rem;" id="statTopCoord">-</div></div>
+    </div>
+    <p style="font-size:0.82rem;color:#78350f;margin:0.75rem 0 0;"><strong>Live Visitor Traffic:</strong> Check your GitHub Repo → <em>Insights → Traffic</em> anytime to view daily unique visitors.</p>
+  </div>
+
+  <div id="contribBox" class="panel contrib-panel hidden">
+    <h3 style="margin-top:0;color:#0369a1;">Contribute Daily Lecture Notes or Resources (With Contributor Credit)</h3>
+    <p style="font-size:0.85rem;color:#1e3a8a;margin-top:0;">Submit your lecture summary, formulas, or Drive link below. Once verified by the Batch Coordinators, it goes live with your name credited!</p>
+    <div class="grid">
+      <input type="text" id="cName" placeholder="Your Full Name (for credit)">
+      <input type="text" id="cSem" placeholder="Semester (e.g., Sem 2)">
+      <input type="text" id="cCat" placeholder="Type (Lecture Note / Homework / Practical)">
+      <input type="text" id="cSub" placeholder="Subject Name">
+      <input type="text" id="cTopic" placeholder="Concepts / Formulas / Topic Taught">
+      <input type="text" id="cLink" placeholder="Google Drive Link (Notes / Photos)">
+    </div>
+    <div style="display:flex;gap:0.75rem;flex-wrap:wrap;align-items:center;">
+      <button class="accent" onclick="submitContribution()">Copy Verified Submission & Send to Coordinators</button>
+      <span id="cMsg" style="font-size:0.85rem;color:#0369a1;font-weight:600;"></span>
+    </div>
+  </div>
+
+  <div id="adminBox" class="panel hidden">
+    <h3 style="margin-top:0;">Coordinator Verification & Upload Panel</h3>
     <div class="grid">
       <input type="text" id="fSem" placeholder="Semester (e.g., Sem 2)">
+      <input type="text" id="fCat" placeholder="Category (Practical / Lecture Note / Skill / Homework)">
       <input type="text" id="fSub" placeholder="Subject Name (type freely)">
-      <input type="text" id="fExp" placeholder="Exp # (e.g., Exp 04)">
-      <input type="text" id="fTopic" placeholder="Topic / Experiment Title">
+      <input type="text" id="fExp" placeholder="Exp # or Lecture # (e.g., Exp 04 / Lec 12)">
+      <input type="text" id="fTopic" placeholder="Topic / Concepts / Formulas">
       <input type="text" id="fDate" placeholder="Date (e.g., 12 Jan 2027)">
-      <input type="text" id="fOrder" placeholder="Order / Format (e.g., Journal + Obs)">
-      <input type="text" id="fLink" placeholder="Drive Link (Board Click / Obs Sheet)">
-      <input type="text" id="fNotes" placeholder="Write-up Notes / Instructions">
+      <input type="text" id="fOrder" placeholder="Format / Homework / Deadline">
+      <input type="text" id="fLink" placeholder="Drive Link (Board Click / Obs Sheet / Notes)">
+      <input type="text" id="fNotes" placeholder="Notes / Contributor Credit (e.g., By Rahul M)">
     </div>
     <div style="display:flex;gap:0.75rem;flex-wrap:wrap;align-items:center;">
       <button onclick="generateEntry()">1. Generate & Copy Entry</button>
@@ -70,25 +112,28 @@
 
   <div class="controls">
     <select id="semFilter" onchange="filterTable()"><option value="">All Semesters</option></select>
-    <input type="text" id="searchBox" onkeyup="filterTable()" placeholder="Filter by subject, experiment, or date...">
+    <select id="catFilter" onchange="filterTable()"><option value="">All Categories</option></select>
+    <input type="text" id="searchBox" onkeyup="filterTable()" placeholder="Filter by subject, formula, experiment, or contributor...">
   </div>
 
   <table id="labTable">
     <thead>
-      <tr><th>Sem</th><th>Subject</th><th>Exp #</th><th>Topic / Experiment</th><th>Date</th><th>Order / Format</th><th>Observation / Board Click</th><th>Notes</th></tr>
+      <tr><th>Sem</th><th>Category</th><th>Subject</th><th>#</th><th>Topic / Concepts</th><th>Date</th><th>Format / Deadline</th><th>Resource / Click</th><th>Notes & Credit</th></tr>
     </thead>
     <tbody id="tableBody"></tbody>
   </table>
 
   <footer>
-    System Architecture & Portal engineered by <strong>Swetha S (Lady Representative)</strong> | Ops Anchors: Batch Lab Coordinators
+    System Architecture & Portal engineered by <strong>Swetha S (Lady Representative)</strong> | Ops Anchors: Batch-Elected Lab & Academic Coordinators
   </footer>
 </div>
 
 <script>
 const USERS = {
-  "sspu-batch": { pass: "golden2026", role: "student", label: "Logged in as: Student (Read-Only View)" },
-  "coord-sspu": { pass: "admin@sspu", role: "admin", label: "Logged in as: Lab & Resource Coordinator (Upload Enabled)" }
+  "swetha-founder": { pass: "architect@sspu", role: "founder", name: "Swetha (Architect)", label: "Logged in as: Founder & System Architect (Full Governance)" },
+  "coord-1": { pass: "ops1@sspu", role: "admin", name: "Coordinator 1", label: "Logged in as: Elected Lab & Data Coordinator 1" },
+  "coord-2": { pass: "ops2@sspu", role: "admin", name: "Coordinator 2", label: "Logged in as: Elected Lab & Resource Coordinator 2" },
+  "sspu-batch": { pass: "golden2026", role: "student", name: "Student", label: "Logged in as: Student (Verified View + Contributions)" }
 };
 
 function handleLogin() {
@@ -97,6 +142,7 @@ function handleLogin() {
   if (USERS[id] && USERS[id].pass === pw) {
     sessionStorage.setItem("portalRole", USERS[id].role);
     sessionStorage.setItem("portalLabel", USERS[id].label);
+    sessionStorage.setItem("portalUser", USERS[id].name);
     renderApp();
   } else {
     document.getElementById("loginErr").innerText = "Invalid Login ID or Password.";
@@ -105,65 +151,89 @@ function handleLogin() {
 
 function logout() {
   sessionStorage.clear();
-  location.reload();
-}
 
+
+location.reload();
+}
+function toggleContrib() {
+document.getElementById("contribBox").classList.toggle("hidden");
+}
 function renderApp() {
-  const role = sessionStorage.getItem("portalRole");
-  if (!role) return;
-  document.getElementById("loginView").classList.add("hidden");
-  document.getElementById("portalView").classList.remove("hidden");
-  document.getElementById("roleTag").innerText = sessionStorage.getItem("portalLabel");
-  if (role === "admin") document.getElementById("adminBox").classList.remove("hidden");
-  loadData();
+const role = sessionStorage.getItem("portalRole");
+if (!role) return;
+document.getElementById("loginView").classList.add("hidden");
+document.getElementById("portalView").classList.remove("hidden");
+document.getElementById("roleTag").innerText = sessionStorage.getItem("portalLabel");
+if (role === "founder") {
+document.getElementById("founderBox").classList.remove("hidden");
+document.getElementById("adminBox").classList.remove("hidden");
+} else if (role === "admin") {
+document.getElementById("adminBox").classList.remove("hidden");
 }
-
+loadData();
+}
 function loadData() {
-  fetch('practicals.json?t=' + Date.now()).then(r => r.json()).then(data => {
-    const sems = [...new Set(data.map(i => i.semester || 'Sem 1'))];
-    const sel = document.getElementById('semFilter');
-    sel.innerHTML = '<option value="">All Semesters</option>';
-    sems.forEach(s => { sel.innerHTML += `<option value="${s.toLowerCase()}">${s}</option>`; });
-    document.getElementById('tableBody').innerHTML = data.slice().reverse().map(i => `
-      <tr data-sem="${(i.semester || 'Sem 1').toLowerCase()}">
-        <td><strong>${i.semester || 'Sem 1'}</strong></td>
-        <td><strong>${i.subject}</strong></td>
-        <td>${i.exp_no}</td>
-        <td>${i.topic}</td>
-        <td>${i.date_conducted}</td>
-        <td>${i.submission_order}</td>
-        <td>${i.resource_link ? `<a class="btn-link" href="${i.resource_link}" target="_blank">Open Sheet / Click</a>` : '-'}</td>
-        <td>${i.notes}</td>
-      </tr>`).join('');
-  });
+fetch('practicals.json?t=' + Date.now()).then(r => r.json()).then(data => {
+const sems = [...new Set(data.map(i => i.semester || 'Sem 1'))];
+const cats = [...new Set(data.map(i => i.category || 'Practical'))];
+const subs = [...new Set(data.map(i => i.subject || 'General'))];
+document.getElementById('statTotal').innerText = data.length;
+document.getElementById('statSems').innerText = sems.length;
+document.getElementById('statSubs').innerText = subs.length;
+const counts = {};
+data.forEach(i => { const u = i.updated_by || 'System Setup'; counts[u] = (counts[u] || 0) + 1; });
+const topUser = Object.entries(counts).sort((a,b) => b[1] - a[1])[0];
+document.getElementById('statTopCoord').innerText = topUser ? ${topUser[0]} (${topUser[1]}) : '-';
+const sel = document.getElementById('semFilter');
+sel.innerHTML = 'All Semesters';
+sems.forEach(s => { sel.innerHTML += <option value="${s.toLowerCase()}">${s}</option>; });
+const catSel = document.getElementById('catFilter');
+catSel.innerHTML = 'All Categories';
+cats.forEach(c => { catSel.innerHTML += <option value="${c.toLowerCase()}">${c}</option>; });
+document.getElementById('tableBody').innerHTML = data.slice().reverse().map(i => `
+${i.semester || 'Sem 1'}
+${i.category || 'Practical'}${i.subject}${i.exp_no}${i.topic}${i.date_conducted}${i.submission_order}{i.resource_link ? `<a class="btn-link" href="{i.resource_link}" target="_blank">Open Sheet / Click` : '-'}${i.notes}`).join('');
+});
 }
-
+function submitContribution() {
+const name = document.getElementById("cName").value || "Student";
+const sem = document.getElementById("cSem").value || "Sem 1";
+const cat = document.getElementById("cCat").value || "Lecture Note";
+const sub = document.getElementById("cSub").value || "TBD";
+const topic = document.getElementById("cTopic").value || "TBD";
+const link = document.getElementById("cLink").value || "";
+const formatted = 📌 *Portal Contribution Request*\n• *Contributor:* ${name}\n• *Sem / Type:* ${sem} | ${cat}\n• *Subject:* ${sub}\n• *Topic/Concepts:* ${topic}\n• *Drive Link:* ${link};
+navigator.clipboard.writeText(formatted);
+document.getElementById("cMsg").innerText = "Formatted contribution copied! Paste it to the Batch Coordinators on WhatsApp for verification & credit.";
+}
 function generateEntry() {
-  const entry = {
-    semester: document.getElementById("fSem").value || "Sem 1",
-    subject: document.getElementById("fSub").value || "TBD",
-    exp_no: document.getElementById("fExp").value || "-",
-    topic: document.getElementById("fTopic").value || "TBD",
-    date_conducted: document.getElementById("fDate").value || "TBD",
-    submission_order: document.getElementById("fOrder").value || "Journal + Obs",
-    resource_link: document.getElementById("fLink").value || "",
-    notes: document.getElementById("fNotes").value || "-"
-  };
-  navigator.clipboard.writeText(",\n" + JSON.stringify(entry, null, 2));
-  document.getElementById("copyMsg").innerText = "Copied! Click '2. Open Database & Paste' and paste before the last ] bracket.";
+const entry = {
+semester: document.getElementById("fSem").value || "Sem 1",
+category: document.getElementById("fCat").value || "Practical",
+subject: document.getElementById("fSub").value || "TBD",
+exp_no: document.getElementById("fExp").value || "-",
+topic: document.getElementById("fTopic").value || "TBD",
+date_conducted: document.getElementById("fDate").value || "TBD",
+submission_order: document.getElementById("fOrder").value || "Journal + Obs",
+resource_link: document.getElementById("fLink").value || "",
+notes: document.getElementById("fNotes").value || "-",
+updated_by: sessionStorage.getItem("portalUser") || "Coordinator"
+};
+navigator.clipboard.writeText(",\n" + JSON.stringify(entry, null, 2));
+document.getElementById("copyMsg").innerText = "Copied! Click '2. Open Database & Paste' and paste before the last ] bracket.";
 }
-
 function filterTable() {
-  const q = document.getElementById("searchBox").value.toLowerCase();
-  const sem = document.getElementById("semFilter").value;
-  document.querySelectorAll("#labTable tbody tr").forEach(r => {
-    const matchText = r.innerText.toLowerCase().includes(q);
-    const matchSem = !sem || r.dataset.sem === sem;
-    r.style.display = (matchText && matchSem) ? "" : "none";
-  });
+const q = document.getElementById("searchBox").value.toLowerCase();
+const sem = document.getElementById("semFilter").value;
+const cat = document.getElementById("catFilter").value;
+document.querySelectorAll("#labTable tbody tr").forEach(r => {
+const matchText = r.innerText.toLowerCase().includes(q);
+const matchSem = !sem || r.dataset.sem === sem;
+const matchCat = !cat || r.dataset.cat === cat;
+r.style.display = (matchText && matchSem && matchCat) ? "" : "none";
+});
 }
-
 renderApp();
-</script>
-</body>
-</html>
+
+
+
